@@ -38,155 +38,22 @@ The C&C series have a lot of mechanical RPS. Weapons and propulsion are the 2 ma
 
 ## What are we going to do?
 
-We want to have RPS to be as natural as possible. Or at least have our mechanical RPS emerge from logic.
+We want to have RPS to be as natural as possible. Or at least have our mechanical RPS emerge from logic. The logic here is the result of a natural RPS comming from the numbers. And we build a table as if it is a mechanical RPS.
 
 ## Real life?
-In real life, kinetic energy is based on mass and velocity. There is this exponential effect coming from velocity. As for plating, there is also an exponential effect coming from the thickness of this plating in how much kinetic energy they can receive.
+In real life, kinetic energy is based on mass and velocity. There is this exponential effect coming from velocity. As for plating, there is also an exponential effect coming from the thickness of this plating in how much kinetic energy they can receive. Once there is enough damage, the armor breaks and the target is destroyed. The instant destruction can be considered to be 1 hit point. As for too much damage. Clearly this results in that same 1 hit point. If there is not enough damage, the armor will slowly decline in effectivness.
 
-The tiers for the damage and armor represent these velocity and thickness effects.
+We work with tiers for the damage and armor. These represent these velocity and thickness effects.
 
 ## Natural RPS for bodies and weapons
 ### Definitions 
 
-We work with tiers, the tier attributes are defined as:
-- $At$: Armor Tier
-- $Dt$: Damage Tier
-
-For units with multiple weapons, we define the attribute:
-- $Dm$: Damage multiplier
-
-### Cost model
-
-We define a number that doubles as a basic cost:
-- Basic body cost = $50 \cdot At$
-- Basic weapon cost = $50 \cdot Dt$
-
-Total cost is the sum of all components.
-
-**Examples:**\
-A tier 1 unit would cost $50 + 50 = 100$\
-A tier 9 unit would cost $450 + 450 = 900$\
-A tier 1 unit with 1 Damage tier 5 weapon would cost $50 + 250 = 300$\
-A tier 6 unit with 6 Damage tier 1 weapons would cost $300 + 6 \cdot 50 = 600$
-
-## Derived values
-We define:
-
-* **Armor Value**:\
-$Av = At^2$
-* **Damage Value**:\
-$Dv = Dt^2$
-* **Real Damage**:\
-$Rd = \min(Av, Dv)$
-* **Hit Points**:\
-$Hp = 10 \cdot Av$
-
-**Example:**
-
-Armor tier | Damage tier(s) | Armor | Hp   | Damage |
-| -------- | -------------- | ----- | ---- | ------ |
-| 1        | 1              | 1     | 10   | 1      |
-| 3        | 3              | 9     | 90   | 9      |
-| 9        | 9              | 81    | 810  | 81     |
-| 1        | 5              | 1     | 10   | 25     |
-| 6        | $6 \cdot 1$    | 36    | 360  | 6      |
-
-Since we only want to see the RPS effect coming from the comparison, we remodel for fair prices: we only multiply the $Hp$ and $Dm$, so that each example costs the same.
-
-A: A tier 1 unit with a weapon tier 1: 1, 90, 9*1
-B: A tier 3 unit with a weapon tier 3: 9, 270, 3*9
-C: A tier 9 unit with a weapon tier 9: 81, 810, 81
-D: A tier 1 unit with a weapon tier 5: 1, 30, 3*25
-E: A tier 6 unit with 6 weapons of tier 1: 36, 540, 9*1
-
-Let's pit them and see what kind of RPS we get:
-A vs B
-1 Dv vs 9 Av => 1 Rd * 9 = 9
-270 / 9 = 30
-9 Dv vs 1 Av => 1 Rd * 3 = 3
-90 / 3 = 30
-We have a 1:1 ratio for A vs B
-
-A vs C
-1 Dv vs 81 Av => 1 Rd * 9 = 9
-810 / 9 = 90
-81 Dv vs 1 Av => 1 Rd * 1 = 1
-90 / 1 = 90
-We have a 1:1 ratio for A vs C
-
-Suffice to say that we also have this 1:1 ratio between B vs C.
-
-Now for D
-D vs C
-25 Dv vs 81 Av => 25 Rd * 3 = 75
-810 / 75 = 10.8
-81 Dv vs 1 Av => 1 Rd * 1 = 1
-30 / 1 = 30
-We now have a 2.8:1 ratio for D vs C
-This D unit wins over C
-
-What about C vs E?
-C vs E
-1 Dv vs 81 Av => 1 Rd * 9 = 9
-810 / 9 = 90
-81 Dv vs 36 Av => 36 Rd * 1 = 36
-540 / 36 = 15
-The ratio is 6:1 for C vs E
-C is very powerfull against E
-
-You can check for yourself that E is very good against A. And even somewhat against B.
-D is somewhat good against B as well. But D vs E comes very close.
-
-## Natural RPS for armor and piercing weapons
-
-The same ordeal is done again. But this time we go a slightly different route.
-
-This time the attributes are:
-- Armor; A
-- Piercing damage; Pd
-We don't take a squared number of these.
-But instead take the square root of the total % for the costs.
-
-For starters, by default. All have 0 Armor.
-And this 0 A means 100% or 1. It is comparable with tier 1.
-All have 0 Piercing damage. And this 0 Pd too means 100% or 1.
-
-An A or Pd of 300 is comparable with 400%. Or 4.
-The square root of 4 is 2. Thus 2 is the tier. And this is the costs factor.
-
-The body of an unit with At=2 and A=0 costs the same as the body of an unit with At=1 and A=300.
-The same goes for a weapon. Dt=2 and Pd=0 costs the same as Dt=1 and Pd=300.
-
-How does the RPS work?
-This time, we divide the Piercing damage with the armor:\
-- $Rdm = Pd/A$ : Real damage modifier \
-If it is more than 1, we pick 1 as modifier for $Rd$.\
-If it is less than 1, we use the result as modifier for $Rd$.
-
-Let's observe 4 body examples that cost the same, thus Hp is modified:\
-A: $At=1$, $Av=1$, $A=0$,    $50, $Hp=40$\
-B: $At=2$, $Av=4$, $A=0$,   $100, $Hp=80$\
-C: $At=1$, $Av=1$, $A=300$, $100, $Hp=20$\
-D: $At=2$, $Av=4$, $A=300$, $200, $Hp=40$
-
-Then we have 4 weapon examples that also cost the same, this time $Dm$ is modified:\
-a: $Dt=1$, $Dv=1$, Pd=0,    $50, $Dm=4$\
-b: $Dt=2$, $Dv=4$, Pd=0,   $100, $Dm=2$\
-c: $Dt=1$, $Dv=1$, Pd=300, $100, $Dm=2$\
-d: $Dt=2$, $Dv=4$, Pd=300, $200, $Dm=1$
-
-a vs A needs 10 shots\
-b vs B needs 10 shots because Hp=80 / Rd=2*4=8 = 10\
-c vs C needs 10 shots and d vs D needs 10 shots
-
-When do we need more shots?
-Lets pit a vs $D$.\
-$Dv=1$, $Pd=0$ and $Dm=4$. But $Av=4$ and $A=300$.\
-We compare $Dv$ with $Av$ and the lowest number is 1 for $Rd$.\
-We divide $Pd$ by $A$ and get $100%/400%=0.25$ for $Rdm$.\
-$Dm=4$, thus the end result is just 1 damage.\
-$40/1=40$ shots. That is 4 times more.
-
-b doesn't have a lower $Rd$ vs $D$.\
-And c doesn't have a lower $Rdm$ vs $D$.\
-They need only 20 shots.
+We work with several variables. While we use numbers, the player will often see names instead:
+- Armor Tier; Infantry, Tanks etc.
+- Damage Tier; Rifle, Cannon etc.
+- Armor Value; not shown to the players.
+- Damage Value; not shown to the players.
+- Damage Multiplier; for most players known as the Rate of Fire. By default, this is 1.
+- Real Damage; in relative percentages, shown to the players in the form of a table.
+- Costs; different types or resources for any object in the game.
+- Attributes; Unit/Structure, Organic/Mechanic, Ground(not mentioned)/Air. These are the only true mechanical RPS in the game.
